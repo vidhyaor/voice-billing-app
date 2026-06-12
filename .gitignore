@@ -10,10 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-*.local
+
+# Local overrides (never commit)
 .env
-.env.*
-!.env.example
+.env.local
+.env.*.local
 
 # Editor directories and files
 .vscode/*

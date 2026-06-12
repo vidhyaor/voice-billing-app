@@ -1,6 +1,6 @@
 import { Card, CardHeader } from '@/components/ui'
 import { useAuth } from '@/hooks'
-import { APP_NAME, API_BASE_URL } from '@/utils/constants'
+import { APP_ENV, APP_NAME, API_BASE_URL } from '@/utils/constants'
 
 export function SettingsPage() {
   const { user } = useAuth()
@@ -22,8 +22,16 @@ export function SettingsPage() {
             <dd className="mt-1 font-medium text-slate-900">{APP_NAME}</dd>
           </div>
           <div>
+            <dt className="text-slate-500">Environment</dt>
+            <dd className="mt-1 font-medium capitalize text-slate-900">
+              {APP_ENV}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
             <dt className="text-slate-500">API Base URL</dt>
-            <dd className="mt-1 font-medium text-slate-900">{API_BASE_URL}</dd>
+            <dd className="mt-1 break-all font-medium text-slate-900">
+              {API_BASE_URL}
+            </dd>
           </div>
         </dl>
       </Card>

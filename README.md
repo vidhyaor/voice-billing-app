@@ -1,74 +1,99 @@
-# React + TypeScript + Vite
+# Voice Billing UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite frontend for the Voice Billing API.
 
-Currently, two official plugins are available:
+## Environment files
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| File | Command | API URL | Committed |
+|------|---------|---------|-----------|
+| `.env.development` | `yarn dev` | `/api/v1` → local proxy | Yes |
+| `.env.production` | `npm run build` | Render API (live) | Yes |
+| `.env.local` | `yarn dev` overrides | Your choice | **No** (gitignored) |
 
-## React Compiler
+### Local development (default)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+yarn dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- App: http://localhost:3000/login
+- Uses `.env.development` + optional `.env.local`
+- API proxied to `http://localhost:5000`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Local overrides (optional)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+For machine-specific settings without changing shared dev config:
+
+```bash
+cp .env.local.example .env.local
 ```
-# voice-billing-app
+
+Examples in `.env.local.example`:
+- Point at **local API** (default): `VITE_API_BASE_URL=/api/v1`
+- Point at **production API** while running locally: full Render URL
+
+### Production build
+
+```bash
+npm run build    # loads .env.production
+npm run preview  # test production build locally
+```
+
+---
+
+## Free deployment (Render Static Site)
+
+Both API and frontend can use Render’s **free** tier.
+
+| Service | Render type | Plan |
+|---------|-------------|------|
+| API | Web Service | Free (`voice-billing-api`) |
+| Frontend | Static Site | Free (`voice-billing-ui`) |
+
+### 1. Deploy frontend
+
+1. Push this repo to GitHub.
+2. Render → **New** → **Blueprint** → connect repo.
+3. `render.yaml` sets:
+   - `plan: free`
+   - `buildCommand: npm install && npm run build`
+   - `staticPublishPath: dist`
+   - SPA rewrites (`/*` → `index.html`)
+4. Build uses **`.env.production`** automatically — no dashboard env vars required.
+
+### 2. Set CORS on API
+
+After frontend is live, open **voice-billing-api** → **Environment**:
+
+```
+CORS_ORIGIN=https://voice-billing-ui.onrender.com
+```
+
+Use your exact frontend URL. Redeploy the API.
+
+### 3. Register & login
+
+```bash
+curl -X POST https://voice-billing-api.onrender.com/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Admin","email":"admin@shop.com","password":"password123"}'
+```
+
+Login: `https://voice-billing-ui.onrender.com/login`
+
+### URLs
+
+| | URL |
+|---|-----|
+| API | `https://voice-billing-api.onrender.com/api/v1` |
+| Health | `https://voice-billing-api.onrender.com/api/v1/health` |
+| Frontend login | `https://voice-billing-ui.onrender.com/login` |
+
+> Free tier: services sleep after ~15 min idle; first request may take 30–60s.
+
+---
+
+## Verify environment in app
+
+Open **Settings** in the sidebar — shows **Environment** and **API Base URL** for the current build.
