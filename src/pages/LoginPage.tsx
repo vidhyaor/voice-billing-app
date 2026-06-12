@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, CardHeader, Input } from '@/components/ui'
 import { useAuth } from '@/hooks'
 import { ROUTES } from '@/routes/paths'
@@ -54,7 +54,12 @@ export function LoginPage() {
       void navigate(ROUTES.DASHBOARD, { replace: true })
     } catch (err) {
       const error = err as ApiError
-      setApiError(error.message ?? 'Unable to sign in. Please try again.')
+      const message = error.message ?? 'Unable to sign in. Please try again.'
+      const hint =
+        error.statusCode === 401 || error.code === 'UNAUTHORIZED'
+          ? ' No account yet? Create one below.'
+          : ''
+      setApiError(`${message}${hint}`)
     }
   }
 
@@ -110,6 +115,16 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        No account yet?{' '}
+        <Link
+          to={ROUTES.REGISTER}
+          className="font-medium text-indigo-600 hover:text-indigo-500"
+        >
+          Create account
+        </Link>
+      </p>
     </Card>
   )
 }

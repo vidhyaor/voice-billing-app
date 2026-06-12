@@ -36,6 +36,7 @@ import {
 import { BillingPage } from '@/pages/BillingPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { RegisterPage } from '@/pages/RegisterPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { ROUTES } from './paths'
@@ -54,6 +55,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.LOGIN,
             element: <LoginPage />,
+          },
+          {
+            path: ROUTES.REGISTER,
+            element: <RegisterPage />,
           },
         ],
       },

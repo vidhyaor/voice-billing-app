@@ -6,7 +6,12 @@ import {
   removeStorageItem,
   setStorageString,
 } from '@/utils/storage'
-import type { LoginCredentials, User } from '@/types'
+import type {
+  AuthResponse,
+  LoginCredentials,
+  RegisterCredentials,
+  User,
+} from '@/types'
 
 interface AuthState {
   user: User | null
@@ -17,9 +22,49 @@ interface AuthState {
   isLoading: boolean
   error: string | null
   login: (credentials: LoginCredentials) => Promise<void>
+  register: (credentials: RegisterCredentials) => Promise<void>
   logout: () => Promise<void>
   clearError: () => void
   setUser: (user: User | null) => void
+}
+
+async function completeAuth(
+  set: (partial: Partial<AuthState>) => void,
+  request: () => Promise<AuthResponse>,
+): Promise<void> {
+  set({ isLoading: true, error: null })
+
+  try {
+    const { user, accessToken, refreshToken, expiresIn } = await request()
+
+    syncTokensToStorage(accessToken, refreshToken)
+
+    set({
+      user,
+      accessToken,
+      refreshToken,
+      expiresIn,
+      isAuthenticated: true,
+      isLoading: false,
+      error: null,
+    })
+  } catch (error) {
+    const message =
+      typeof error === 'object' &&
+      error !== null &&
+      'message' in error &&
+      typeof error.message === 'string'
+        ? error.message
+        : 'Authentication failed'
+
+    set({
+      isLoading: false,
+      error: message,
+      isAuthenticated: false,
+    })
+
+    throw error
+  }
 }
 
 function syncTokensToStorage(
@@ -51,40 +96,11 @@ export const useAuthStore = create<AuthState>()(
       error: null,
 
       login: async (credentials) => {
-        set({ isLoading: true, error: null })
+        await completeAuth(set, () => authService.login(credentials))
+      },
 
-        try {
-          const { user, accessToken, refreshToken, expiresIn } =
-            await authService.login(credentials)
-
-          syncTokensToStorage(accessToken, refreshToken)
-
-          set({
-            user,
-            accessToken,
-            refreshToken,
-            expiresIn,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-          })
-        } catch (error) {
-          const message =
-            typeof error === 'object' &&
-            error !== null &&
-            'message' in error &&
-            typeof error.message === 'string'
-              ? error.message
-              : 'Login failed'
-
-          set({
-            isLoading: false,
-            error: message,
-            isAuthenticated: false,
-          })
-
-          throw error
-        }
+      register: async (credentials) => {
+        await completeAuth(set, () => authService.register(credentials))
       },
 
       logout: async () => {

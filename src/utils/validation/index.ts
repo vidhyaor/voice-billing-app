@@ -26,3 +26,9 @@ export {
   type LoginFormErrors,
   type LoginFormValues,
 } from './login'
+export {
+  hasRegisterErrors,
+  validateRegisterForm,
+  type RegisterFormErrors,
+  type RegisterFormValues,
+} from './register'

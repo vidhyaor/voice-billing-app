@@ -1,4 +1,9 @@
-export type { User, LoginCredentials, AuthResponse } from './auth'
+export type {
+  AuthResponse,
+  LoginCredentials,
+  RegisterCredentials,
+  User,
+} from './auth'
 export type { BillItem, BillTotals } from './billing'
 export type {
   Category,
